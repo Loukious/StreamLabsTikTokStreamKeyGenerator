@@ -3,6 +3,8 @@
 ## Description
 This application is a simple tool that generates a TikTok Live Stream Key for OBS Studio using the Streamlabs API. Streamlabs TikTok LIVE access is required.
 
+Telegram: [TikTok API announcements](https://t.me/LoukiousTikTokAPI)
+
 ## Stream to TikTok directly from OBS
 
 **[Loukious's TikTok extension for OBS-Multi-RTMP](https://github.com/Loukious/obs-multi-rtmp)** lets you manage TikTok streaming inside OBS. Save your Streamlabs token once, or import it from Streamlabs Desktop, then start your LIVE through OBS's normal streaming controls or the **Multiple output** dock.
