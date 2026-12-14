@@ -15,6 +15,7 @@ from Stream import Stream
 from TokenRetriever import TokenRetriever
 from Updater import VersionChecker
 from packaging import version
+from SecureStorage import save_token, get_token, delete_token
 
 class StreamApp(QMainWindow):
     update_suggestions = Signal(list)
@@ -315,6 +316,17 @@ class StreamApp(QMainWindow):
                 data = json.load(file)
         except:
             data = {}
+
+        # Retrieve token from secure storage
+        token = get_token()
+
+        # Migrate existing plaintext token from config.json
+        legacy_token = data.pop("token", None)
+
+        if not token and legacy_token:
+            save_token(legacy_token)
+            token = legacy_token
+
         self.token_entry.setText(data.get("token", ""))
         self.stream_title.setText(data.get("title", ""))
         self.game_category.setText(data.get("game", ""))
@@ -324,11 +336,19 @@ class StreamApp(QMainWindow):
         self.refresh_account_info()
 
     def save_config(self, show_message=True):
+        token = self.token_entry.text().strip()
+
+        # Store token securely
+        if token:
+            save_token(token)
+        else:
+            delete_token()
+
+        # Save non-sensitive configuration
         data = {
             "title": self.stream_title.text(),
             "game": self.game_category.text(),
             "audience_type": "1" if self.mature_checkbox.isChecked() else "0",
-            "token": self.token_entry.text(),
             "suppress_donation_reminder": self.suppress_donation_reminder
         }
         with open("config.json", "w") as file:
@@ -459,6 +479,10 @@ class StreamApp(QMainWindow):
     def _apply_token(self, token: str):
         """Apply a freshly retrieved token — always called on the GUI thread."""
         self.token_entry.setText(token)
+
+        # Persist token securely
+        self.save_config(False)
+
         self.stream = Stream(token)
         self.load_account_info()
         self.fetch_game_mask_id(self.game_category.text())
