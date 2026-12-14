@@ -180,5 +180,5 @@ class TokenRetriever:
             return None
 
         token = data["data"].get("oauth_token")
-        print(f"Got Streamlabs OAuth token: {token}")
+        print(f"Got Streamlabs OAuth token")
         return token
